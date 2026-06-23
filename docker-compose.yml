@@ -1,0 +1,39 @@
+version: '3.8'
+
+services:
+  server:
+    build:
+      context: .
+      dockerfile: src/Dockerfile
+    command: ["./src/build/server_app", "5555"]
+    tty: true
+
+  web-server:
+    build:
+      context: ./web
+      dockerfile: Dockerfile
+    image: drive_web_server_image
+    ports:
+      - "3000:3000"
+    depends_on:
+      - server
+    environment:
+      - STORAGE_HOST=server
+      - STORAGE_PORT=5555
+    stdin_open: true
+    tty: true
+
+  tests:
+    build:
+      context: .
+      dockerfile: src/Dockerfile
+    command: ["./src/build/unittests"]
+
+  react-app:
+    build:
+      context: ./react-app
+      dockerfile: Dockerfile
+    ports:
+      - "3001:3001"
+    depends_on:
+      - web-server
