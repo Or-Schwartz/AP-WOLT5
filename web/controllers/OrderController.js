@@ -1,0 +1,73 @@
+const authMiddleware = require('../middlewares/authMiddleware');
+
+class OrderController {
+    constructor(orderService) {
+        this.orderService = orderService;
+    }
+
+    registerRoutes(router) {
+        router.post('/orders', authMiddleware, this.create.bind(this));
+        router.get('/orders', authMiddleware, this.getAllForUser.bind(this));
+        router.get('/orders/:id', authMiddleware, this.getById.bind(this));
+        router.patch('/orders/:id', authMiddleware, this.update.bind(this));
+        router.delete('/orders/:id', authMiddleware, this.delete.bind(this));
+    }
+
+    create(req, res) {
+        const userId = req.user.id;
+        const orderDto = req.body;
+
+        if (!orderDto || !Array.isArray(orderDto.productIds) || orderDto.productIds.length === 0) {
+            return res.status(400).json({ error: "Order must contain at least one product" });
+        }
+
+        const newOrder = this.orderService.create(userId, orderDto);
+        if (!newOrder) {
+            return res.status(400).json({ error: "Failed to create order" });
+        }
+
+        res.setHeader('Location', `/api/orders/${newOrder.id}`);
+        return res.status(201).send();
+    }
+
+    getAllForUser(req, res) {
+        const userId = req.user.id;
+        const userOrders = this.orderService.getByUserId(userId);
+        return res.status(200).json(userOrders);
+    }
+
+    getById(req, res) {
+        const id = req.params.id;
+        const order = this.orderService.getById(id);
+        if (!order) {
+            return res.status(404).json({ error: "Order not found" });
+        }
+        return res.status(200).json(order);
+    }
+
+    update(req, res) {
+        const id = req.params.id;
+        const orderDto = req.body;
+
+        if (!orderDto || Object.keys(orderDto).length === 0) {
+            return res.status(400).json({ error: 'Request body is required' });
+        }
+
+        const updatedOrder = this.orderService.update(id, orderDto);
+        if (!updatedOrder) {
+            return res.status(404).json({ error: "Order not found" });
+        }
+        return res.status(204).send();
+    }
+
+    delete(req, res) {
+        const id = req.params.id;
+        const isDeleted = this.orderService.delete(id);
+        if (!isDeleted) {
+            return res.status(404).json({ error: "Order not found" });
+        }
+        return res.status(204).send();
+    }
+}
+
+module.exports = OrderController;
