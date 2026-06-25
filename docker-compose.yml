@@ -1,6 +1,14 @@
 version: '3.8'
 
 services:
+  mongodb:
+    image: mongo:latest
+    ports:
+      - "27017:27017"
+    restart: always
+    volumes:
+      - mongo-data:/data/db
+
   server:
     build:
       context: .
@@ -17,9 +25,11 @@ services:
       - "3000:3000"
     depends_on:
       - server
+      - mongodb
     environment:
       - STORAGE_HOST=server
       - STORAGE_PORT=5555
+      - MONGO_URI=mongodb://mongodb:27017/woltDB
     stdin_open: true
     tty: true
 
@@ -37,3 +47,19 @@ services:
       - "3001:3001"
     depends_on:
       - web-server
+
+  mobile:
+    build:
+      context: ./mobile
+    ports:
+      - "8081:8081"
+    environment:
+      - EXPO_DEVTOOLS_LISTEN_ADDRESS=0.0.0.0
+      - REACT_NATIVE_PACKAGER_HOSTNAME=${HOST_IP:-localhost}
+    depends_on:
+      - web-server
+    stdin_open: true
+    tty: true
+
+volumes:
+  mongo-data:
