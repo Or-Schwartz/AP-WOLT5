@@ -26,6 +26,16 @@ class OrderService {
         //filter the array to return only orders that belong to this userId.
         return allOrders.filter(order => order.userId === userId);
     }
+    getByOwnerId(ownerId) {
+    const allOrders = this.orderRepo.findAll();
+    return allOrders.filter(order => {
+        //Get product -> find restaurant -> check if restaurant.ownerId === ownerId
+        const firstProduct = this.productRepo.findById(order.productIds[0]);
+        if (!firstProduct) {return false;}
+        const restaurant = this.restaurantRepo.findById(firstProduct.restaurantId);
+        return restaurant && restaurant.ownerId === ownerId;
+    });
+}
 
     //returns a specific order by its id.
     getById(id) {

@@ -11,6 +11,7 @@ class OrderController {
         router.get('/orders/:id', authMiddleware, this.getById.bind(this));
         router.patch('/orders/:id', authMiddleware, this.update.bind(this));
         router.delete('/orders/:id', authMiddleware, this.delete.bind(this));
+        router.get('/orders/owner/all', authMiddleware, this.getAllForOwner.bind(this));
     }
 
     create(req, res) {
@@ -28,6 +29,11 @@ class OrderController {
 
         res.setHeader('Location', `/api/orders/${newOrder.id}`);
         return res.status(201).send();
+    }
+    getAllForOwner(req, res) {
+    const ownerId = req.user.id;
+    const ownerOrders = this.orderService.getByOwnerId(ownerId);
+    return res.status(200).json(ownerOrders);
     }
 
     getAllForUser(req, res) {
