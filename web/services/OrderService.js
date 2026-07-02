@@ -1,55 +1,57 @@
-//the implemention of order model is a object.
-const { Order } = require('../models/Order');
 class OrderService {
-    constructor(orderRepository, userRepository, productRepository) {
+    constructor(orderRepository, userRepository, productRepository, restaurantRepository) {
         this.orderRepo = orderRepository;
         this.userRepo = userRepository;
         this.productRepo = productRepository;
+        this.restaurantRepo = restaurantRepository;
     }
 
-    //creates a new order for a specific user.
-    create(userId, orderDto) {
-        //checks if the user actually exists before creating an order for him.
-        const user = this.userRepo.findById(userId);
+    async create(userId, orderDto) {
+        const user = await this.userRepo.findById(userId);
         if (!user) {
-        return null; 
+            return null; 
         }
-        //creates the order.
-        const newOrder = new Order(userId, orderDto.restaurantId, orderDto.productIds);
-        //returns the new order.
-        return this.orderRepo.save(newOrder);
+        
+        return await this.orderRepo.save({
+            userId: userId,
+            restaurantId: orderDto.restaurantId,
+            productIds: orderDto.productIds,
+            status: 'pending'
+        });
     }
 
-    //returns all orders belonging to a specific user.
-    getByUserId(userId) {
-        const allOrders = this.orderRepo.findAll();
-        //filter the array to return only orders that belong to this userId.
-        return allOrders.filter(order => order.userId === userId);
-    }
-    getByOwnerId(ownerId) {
-    const allOrders = this.orderRepo.findAll();
-    return allOrders.filter(order => {
-        //Get product -> find restaurant -> check if restaurant.ownerId === ownerId
-        const firstProduct = this.productRepo.findById(order.productIds[0]);
-        if (!firstProduct) {return false;}
-        const restaurant = this.restaurantRepo.findById(firstProduct.restaurantId);
-        return restaurant && restaurant.ownerId === ownerId;
-    });
-}
-
-    //returns a specific order by its id.
-    getById(id) {
-        return this.orderRepo.findById(id);
+    async getByUserId(userId) {
+        return await this.orderRepo.filterBy('userId', userId);
     }
 
-    //updates an existing order.
-    update(id, orderDto) {
-        return this.orderRepo.update(id, orderDto);
+    async getByOwnerId(ownerId) {
+        const allOrders = await this.orderRepo.findAll();
+        const ownerOrders = [];
+
+        for (const order of allOrders) {
+            if (!order.productIds || order.productIds.length === 0) continue;
+
+            const firstProduct = await this.productRepo.findById(order.productIds[0]);
+            if (!firstProduct) continue;
+
+            const restaurant = await this.restaurantRepo.findById(firstProduct.restaurantId);
+            if (restaurant && restaurant.ownerId === ownerId) {
+                ownerOrders.push(order);
+            }
+        }
+        return ownerOrders;
     }
 
-    //deletes an order.
-    delete(id) {
-        return this.orderRepo.delete(id);
+    async getById(id) {
+        return await this.orderRepo.findById(id);
+    }
+
+    async update(id, orderDto) {
+        return await this.orderRepo.update(id, orderDto);
+    }
+
+    async delete(id) {
+        return await this.orderRepo.delete(id);
     }
 }
 

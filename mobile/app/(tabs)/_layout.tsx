@@ -44,12 +44,12 @@ export default function TabLayout() {
 
       {/*Customer Orders Tab */}
       <Tabs.Screen
-        name="orders"
+        name="order"
         options={{
           title: 'Orders',
           headerTitle: 'My Orders',
           tabBarIcon: ({ color }) => <Ionicons name="receipt-outline" size={28} color={color} />,
-          href: user?.role === 'owner' ? null : '/(tabs)/orders',
+          href: user?.role === 'owner' ? null : '/(tabs)/order',
         }}
       />
 

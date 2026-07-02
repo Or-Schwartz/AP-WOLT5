@@ -1,7 +1,13 @@
 const express = require('express');
-const GenericInMemoryRepository = require('./repositories/GenericInMemoryRepository');
 const multer = require('multer');
 const upload = multer({ dest: 'uploads/' });
+
+const GenericMongoRepository = require('./repositories/GenericMongoRepository');
+
+const User = require('./models/User');
+const Restaurant = require('./models/Restaurant');
+const Product = require('./models/Product');
+const { Order } = require('./models/Order');
 
 class App {
   constructor() {
@@ -9,10 +15,10 @@ class App {
     this.router = express.Router();
 
     this.repositories = {
-      users:       new GenericInMemoryRepository(),
-      restaurants: new GenericInMemoryRepository(),
-      products:    new GenericInMemoryRepository(),
-      orders:      new GenericInMemoryRepository(),
+      users:       new GenericMongoRepository(User),
+      restaurants: new GenericMongoRepository(Restaurant),
+      products:    new GenericMongoRepository(Product),
+      orders:      new GenericMongoRepository(Order),
     };
 
     this._setupMiddleware();

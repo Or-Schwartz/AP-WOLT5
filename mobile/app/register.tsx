@@ -8,7 +8,6 @@ import * as ImagePicker from 'expo-image-picker';
 import { useAuth } from '../context/AuthContext';
 import { validateRegisterForm, isFormValid, validators } from '../utils/validation';
 import BASE_URL from '../utils/api';
-
 const INITIAL_FIELDS = {
   username: '', password: '', confirmPassword: '',
   name: '', displayName: '', phone: '', address: '',
@@ -69,6 +68,8 @@ export default function RegisterScreen() {
 
     setLoading(true);
     setServerError('');
+    console.log("Target URL:", `${BASE_URL}/api/users`);
+    alert(`Trying to connect to: ${BASE_URL}`);
 
     try {
       const { confirmPassword, ...payload } = fields;
@@ -99,7 +100,8 @@ export default function RegisterScreen() {
       } else {
         router.replace('/login');
       }
-    } catch {
+    } catch (error: any) {
+      alert(`The real error is: ${error.message}`);
       setServerError('Could not connect to server. Please try again.');
     } finally {
       setLoading(false);

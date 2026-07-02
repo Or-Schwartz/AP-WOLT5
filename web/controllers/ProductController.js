@@ -18,7 +18,7 @@ class ProductController {
 
     async getAllByRestaurant(req, res) {
         try {
-            const products = this.productService.getAllByRestaurant(req.params.id);
+            const products = await this.productService.getAllByRestaurant(req.params.id);
             return res.status(200).json(products);
         } catch (error) {
             return res.status(400).json({ error: 'Bad Request' });
@@ -39,7 +39,7 @@ class ProductController {
 
     async create(req, res) {
         try {
-            const restaurant = this.restaurantService.getById(req.params.id);
+            const restaurant = await this.restaurantService.getById(req.params.id);
             if (!restaurant) {
                 return res.status(404).json({ error: 'Restaurant not found' });
             }
@@ -56,7 +56,7 @@ class ProductController {
                 return res.status(400).json({ error: 'Name is required' });
             }
 
-            const newProduct = this.productService.createProduct(req.params.id, productData);
+            const newProduct = await this.productService.createProduct(req.params.id, productData);
 
             res.setHeader('Location', `/api/restaurants/${req.params.id}/products/${newProduct.id}`);
             return res.status(201).send();
@@ -67,7 +67,7 @@ class ProductController {
 
     async update(req, res) {
         try {
-            const updatedProduct = this.productService.updateProduct(req.params.id, req.params.pId, req.body);
+            const updatedProduct = await this.productService.updateProduct(req.params.id, req.params.pId, req.body);
             if (!updatedProduct) {
                 return res.status(404).json({ error: 'Product not found' });
             }
@@ -79,7 +79,7 @@ class ProductController {
 
     async delete(req, res) {
         try {
-            const isDeleted = this.productService.deleteProduct(req.params.id, req.params.pId);
+            const isDeleted = await this.productService.deleteProduct(req.params.id, req.params.pId);
             if (!isDeleted) {
                 return res.status(404).json({ error: 'Product not found' });
             }

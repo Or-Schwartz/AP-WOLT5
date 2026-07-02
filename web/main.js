@@ -1,15 +1,27 @@
 const express = require('express');
 const path = require('path');
 const multer = require('multer');
+const mongoose = require('mongoose');
+
+// Repositories
+const GenericMongoRepository = require('./repositories/GenericMongoRepository');
+
+// Models (Mongoose)
+const User = require('./models/User');
+const Restaurant = require('./models/Restaurant');
+const Product = require('./models/Product');
+const { Order } = require('./models/Order');
+
+// Connect to MongoDB
+mongoose.connect('mongodb://127.0.0.1:27017/wolt-app')
+    .then(() => console.log('[MongoDB] Connected to database successfully!'))
+    .catch(err => console.error('[MongoDB] Connection failed:', err));
 
 const storage = multer.diskStorage({
     destination: (req, file, cb) => cb(null, 'uploads/'),
     filename: (req, file, cb) => cb(null, Date.now() + path.extname(file.originalname)),
 });
 const upload = multer({ storage });
-
-// Repositories
-const GenericInMemoryRepository = require('./repositories/GenericInMemoryRepository');
 
 // TCP Client
 const RecommendationTcpClient = require('./tcp/RecommendationTcpClient');
@@ -65,18 +77,21 @@ app.use((req, res, next) => {
 // Serve uploaded images
 app.use('/uploads', express.static('uploads'));
 
-// Initialize Repositories
-const productRepo = new GenericInMemoryRepository();
-const restaurantRepo = new GenericInMemoryRepository();
-const userRepo = new GenericInMemoryRepository();
-const orderRepo = new GenericInMemoryRepository();
+// ---------------------------------------------------------
+// Initialize Repositories (With Mongoose Models!)
+// ---------------------------------------------------------
+const productRepo = new GenericMongoRepository(Product);
+const restaurantRepo = new GenericMongoRepository(Restaurant);
+const userRepo = new GenericMongoRepository(User);
+const orderRepo = new GenericMongoRepository(Order);
 
 // Initialize Services
 const tcpClient = new RecommendationTcpClient('127.0.0.1', 8080);
 const productService = new ProductService(productRepo, tcpClient);
 const restaurantService = new RestaurantService(restaurantRepo);
 const userService = new UserService(userRepo);
-const orderService = new OrderService(orderRepo, userRepo, productRepo);
+// העברנו לכאן גם את restaurantRepo כדי לאמת הזמנות של בעלי מסעדה
+const orderService = new OrderService(orderRepo, userRepo, productRepo, restaurantRepo);
 
 // Initialize Controllers
 const productController = new ProductController(productService, restaurantService);
@@ -114,10 +129,14 @@ app.delete('/api/orders/:id', authMiddleware, (req, res) => orderController.dele
 
 // Users & Auth
 app.post('/api/users', (req, res) => authController.register(req, res));
-app.get('/api/users/me', authMiddleware, (req, res) => {
-    const user = userService.getById(req.user.id);
-    if (!user) return res.status(404).json({ error: 'User not found' });
-    return res.status(200).json(user);
+app.get('/api/users/me', authMiddleware, async (req, res) => {
+    try {
+        const user = await userService.getById(req.user.id);
+        if (!user) return res.status(404).json({ error: 'User not found' });
+        return res.status(200).json(user);
+    } catch (error) {
+        return res.status(500).json({ error: 'Server error' });
+    }
 });
 app.get('/api/users/:id', (req, res) => authController.getUser(req, res));
 app.post('/api/tokens', (req, res) => authController.login(req, res));
@@ -125,5 +144,5 @@ app.post('/api/tokens', (req, res) => authController.login(req, res));
 const PORT = 3000;
 app.listen(PORT, () => {
     console.log(`[Express] Web Server is running on port ${PORT}...`);
-    console.log(`[System] Initialized with empty memory repositories.`);
+    console.log(`[System] Initialized with MongoDB repositories.`);
 });
