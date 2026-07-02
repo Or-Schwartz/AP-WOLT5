@@ -1,63 +1,108 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, FlatList, Image, StyleSheet, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { View, Text, Image, StyleSheet, ActivityIndicator, TouchableOpacity, Alert, ScrollView } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useAuth } from '../../context/AuthContext';
-import { useCart } from '../../context/CartContext';
 import BASE_URL from '../../utils/api';
 
-export default function RestaurantMenu() {
-  const { id } = useLocalSearchParams<{ id: string }>();
-  const { authFetch } = useAuth();
-  const { addToCart } = useCart();
-  const [restaurant, setRestaurant] = useState<any>(null);
-  const [products, setProducts] = useState<any[]>([]);
+type Restaurant = {
+  _id: string;
+  name: string;
+  description?: string;
+  address?: string;
+  image?: string;
+  ownerId: string;
+};
+
+export default function RestaurantScreen() {
+  const { id } = useLocalSearchParams();
+  const router = useRouter();
+  const { authFetch, user } = useAuth();
+  const [restaurant, setRestaurant] = useState<Restaurant | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const loadData = async () => {
+    const fetchRestaurantDetails = async () => {
       try {
-        const resRest = await authFetch(`/api/restaurants/${id}`);
-        const resProd = await authFetch(`/api/restaurants/${id}/products`);
-        if (resRest.ok && resProd.ok) {
-          setRestaurant(await resRest.json());
-          setProducts(await resProd.json());
+        const res = await authFetch(`/api/restaurants/${id}`);
+        if (res.ok) {
+          const data = await res.json();
+          setRestaurant(data);
+        } else {
+          Alert.alert('Error', 'Could not load restaurant details');
         }
+      } catch (error) {
+        Alert.alert('Error', 'Connection error');
       } finally {
         setLoading(false);
       }
     };
-    loadData();
-  }, [id]);
 
-  if (loading) return <ActivityIndicator style={{ flex: 1 }} />;
+    if (id) {
+      fetchRestaurantDetails();
+    }
+  }, [id, authFetch]);
+
+  const resolveImage = (img?: string) => {
+    if (!img) return undefined;
+    if (img.startsWith('http')) return img;
+    const cleanPath = img.replace(/\\/g, '/');
+    const separator = cleanPath.startsWith('/') ? '' : '/';
+    return `${BASE_URL}${separator}${cleanPath}`;
+  };
+
+  if (loading) {
+    return (
+      <View style={styles.centered}>
+        <ActivityIndicator size="large" color="#009de0" />
+      </View>
+    );
+  }
+
+  if (!restaurant) {
+    return (
+      <View style={styles.centered}>
+        <Text>Restaurant not found</Text>
+      </View>
+    );
+  }
+
+  const isOwner = user?.id === restaurant.ownerId || user?.id === restaurant.ownerId;
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>{restaurant?.name}</Text>
-      <FlatList
-        data={products}
-        keyExtractor={(item) => item.id}
-        renderItem={({ item }) => (
-          <View style={styles.productCard}>
-            <View>
-              <Text style={styles.productName}>{item.name}</Text>
-              <Text>₪{item.price}</Text>
-            </View>
-            <TouchableOpacity style={styles.addButton} onPress={() => addToCart(item)}>
-              <Text style={styles.addText}>+</Text>
-            </TouchableOpacity>
-          </View>
+    <ScrollView style={styles.container}>
+      {restaurant.image ? (
+        <Image source={{ uri: resolveImage(restaurant.image) }} style={styles.bannerImage} />
+      ) : (
+        <View style={styles.placeholderImage} />
+      )}
+
+      <View style={styles.detailsContainer}>
+        <Text style={styles.title}>{restaurant.name}</Text>
+        {restaurant.description ? <Text style={styles.description}>{restaurant.description}</Text> : null}
+        {restaurant.address ? <Text style={styles.address}>{restaurant.address}</Text> : null}
+
+        {isOwner && (
+          <TouchableOpacity 
+            style={styles.ownerButton}
+            onPress={() => router.push(`/restaurant/add-dish?restaurantId=${restaurant._id || (restaurant as any).id}` as any)}
+          >
+            <Text style={styles.ownerButtonText}>Add New Dish</Text>
+          </TouchableOpacity>
         )}
-      />
-    </View>
+      </View>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, padding: 16 },
-  title: { fontSize: 24, fontWeight: 'bold', marginBottom: 16 },
-  productCard: { flexDirection: 'row', justifyContent: 'space-between', padding: 12, backgroundColor: '#fff', marginBottom: 8, borderRadius: 8 },
-  addButton: { backgroundColor: '#00c2e8', padding: 10, borderRadius: 20 },
-  addText: { color: '#fff', fontWeight: 'bold' },
-  productName: { fontWeight: '600' }
+  container: { flex: 1, backgroundColor: '#fff' },
+  centered: { flex: 1, justifyContent: 'center', alignItems: 'center' },
+  bannerImage: { width: '100%', height: 200 },
+  placeholderImage: { width: '100%', height: 200, backgroundColor: '#f0f0f0' },
+  detailsContainer: { padding: 20 },
+  title: { fontSize: 24, fontWeight: 'bold', marginBottom: 8 },
+  description: { fontSize: 16, color: '#666', marginBottom: 8 },
+  address: { fontSize: 14, color: '#888', marginBottom: 16 },
+  ownerButton: { backgroundColor: '#00c2e8', padding: 14, borderRadius: 8, alignItems: 'center', marginTop: 20 },
+  ownerButtonText: { color: '#fff', fontWeight: 'bold', fontSize: 16 }
 });

@@ -197,9 +197,9 @@ export default function RestaurantMenuPage() {
 
           {restaurant && (
             <section className="restaurant-info">
-              {restaurant.imageUrl && (
+              {restaurant.image && (
                 <div className="restaurant-banner">
-                  <img src={`${BASE_URL}${restaurant.imageUrl}`} alt={restaurant.name} />
+                  <img src={`${BASE_URL}${restaurant.image}`} alt={restaurant.name} />
                 </div>
               )}
               <div className="restaurant-details">

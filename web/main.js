@@ -90,7 +90,6 @@ const tcpClient = new RecommendationTcpClient('127.0.0.1', 8080);
 const productService = new ProductService(productRepo, tcpClient);
 const restaurantService = new RestaurantService(restaurantRepo);
 const userService = new UserService(userRepo);
-// העברנו לכאן גם את restaurantRepo כדי לאמת הזמנות של בעלי מסעדה
 const orderService = new OrderService(orderRepo, userRepo, productRepo, restaurantRepo);
 
 // Initialize Controllers

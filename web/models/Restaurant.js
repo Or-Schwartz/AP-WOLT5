@@ -3,7 +3,7 @@ const mongoose = require('mongoose');
 const restaurantSchema = new mongoose.Schema({
   name: { type: String, required: true },
   description: { type: String, default: '' },
-  imageUrl: { type: String, default: null },
+  image: { type: String, default: null },
   category: { type: String, default: null },
   address: { type: String, default: null },
   ownerId: { type: String, required: true }

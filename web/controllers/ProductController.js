@@ -61,7 +61,8 @@ class ProductController {
             res.setHeader('Location', `/api/restaurants/${req.params.id}/products/${newProduct.id}`);
             return res.status(201).send();
         } catch (error) {
-            return res.status(400).json({ error: 'Bad Request' });
+            console.error('[ProductController] Error creating product:', error);
+            return res.status(400).json({ error: error.message || 'Bad Request' });
         }
     }
 

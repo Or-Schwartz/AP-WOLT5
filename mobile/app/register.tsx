@@ -68,8 +68,6 @@ export default function RegisterScreen() {
 
     setLoading(true);
     setServerError('');
-    console.log("Target URL:", `${BASE_URL}/api/users`);
-    alert(`Trying to connect to: ${BASE_URL}`);
 
     try {
       const { confirmPassword, ...payload } = fields;

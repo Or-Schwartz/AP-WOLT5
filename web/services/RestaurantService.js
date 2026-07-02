@@ -15,7 +15,7 @@ class RestaurantService {
         return await this.repo.save({
             name: restaurantDto.name,
             description: restaurantDto.description,
-            imageUrl: restaurantDto.imageUrl,
+            image: restaurantDto.image,
             category: restaurantDto.category,
             address: restaurantDto.address,
             ownerId: restaurantDto.ownerId

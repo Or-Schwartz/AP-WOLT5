@@ -52,7 +52,7 @@ class RestaurantController {
         }
 
         if (req.file) {
-          restaurantDto.imageUrl = `/uploads/${req.file.filename}`;
+          restaurantDto.image = `/uploads/${req.file.filename}`;
         }
         restaurantDto.ownerId = req.user.id;
 

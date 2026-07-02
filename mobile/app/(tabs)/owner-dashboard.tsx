@@ -1,12 +1,14 @@
 import React from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
 import { useAuth } from '../../context/AuthContext'; 
+import { useLocalSearchParams, useRouter, Stack } from 'expo-router';
 
 export default function OwnerDashboardScreen() {
   const { user } = useAuth();
 
   return (
     <ScrollView style={styles.flex} contentContainerStyle={styles.container}>
+      <Stack.Screen options={{ title: '', headerTitleAlign: 'center' }} />
       <Text style={styles.title}>Hey {user?.displayName || 'Owner'} 👋</Text>
       <Text style={styles.subtitle}>Restaurant Dashboard</Text>
 
