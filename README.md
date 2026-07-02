@@ -88,8 +88,6 @@ Expected output:
 ![Expo run](wiki/assets/npx-run.png)
 To run on an emulator: Press a (Android) or i (iOS) in the terminal where Expo is running.
 
-To run on a physical device: Download the Expo Go app from the App Store/Google Play and scan the QR code displayed in your terminal (Make sure you are on the same wifi as your computer).
-
 ### 📖 Documentation & Wiki
 For detailed instructions, architecture deep-dives, and user guides, please visit our **[Project Wiki](https://github.com/Or-Schwartz/AP-WOLT5/wiki)**.
 
