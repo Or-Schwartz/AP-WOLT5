@@ -1,36 +1,50 @@
 import React from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
 import { useAuth } from '../../context/AuthContext'; 
-import { useLocalSearchParams, useRouter, Stack } from 'expo-router';
+import { useRouter } from 'expo-router';
 
 export default function OwnerDashboardScreen() {
   const { user } = useAuth();
+  const router = useRouter();
 
   return (
     <ScrollView style={styles.flex} contentContainerStyle={styles.container}>
-      <Stack.Screen options={{ title: '', headerTitleAlign: 'center' }} />
       <Text style={styles.title}>Hey {user?.displayName || 'Owner'} 👋</Text>
       <Text style={styles.subtitle}>Restaurant Dashboard</Text>
 
       <View style={styles.grid}>
-        <TouchableOpacity style={styles.optionCard}>
+        <TouchableOpacity 
+          style={styles.optionCard} 
+          onPress={() => router.push('/owner/select-restaurant?type=menu' as any)}
+        >
           <Text style={styles.optionIcon}>🍔</Text>
           <Text style={styles.optionTitle}>Menu</Text>
           <Text style={styles.optionDesc}>Manage products</Text>
         </TouchableOpacity>
 
-        <TouchableOpacity style={styles.optionCard}>
+        <TouchableOpacity 
+          style={styles.optionCard} 
+          onPress={() => router.push('/owner/select-restaurant?type=orders' as any)}
+        >
           <Text style={styles.optionIcon}>📋</Text>
           <Text style={styles.optionTitle}>Orders</Text>
           <Text style={styles.optionDesc}>View history</Text>
         </TouchableOpacity>
       </View>
 
-      <TouchableOpacity style={styles.button}>
-        <Text style={styles.buttonText}>Add New Product</Text>
-      </TouchableOpacity>
+      {user?.role === 'restaurant_owner' && (
+        <TouchableOpacity 
+          style={styles.addRestaurantButton} 
+          onPress={() => router.push('/add-restaurant')}
+        >
+          <Text style={styles.addRestaurantText}>+ Add New Restaurant</Text>
+        </TouchableOpacity>
+      )}
       
-      <TouchableOpacity style={[styles.button, styles.secondaryButton]}>
+      <TouchableOpacity 
+        style={[styles.button, styles.secondaryButton]}
+        onPress={() => router.push('/owner/select-restaurant?type=settings' as any)}
+      >
         <Text style={styles.secondaryButtonText}>Restaurant Settings</Text>
       </TouchableOpacity>
     </ScrollView>
@@ -109,6 +123,18 @@ const styles = StyleSheet.create({
   secondaryButtonText: {
     color: '#000',
     fontWeight: '700',
+    fontSize: 16,
+  },
+  addRestaurantButton: {
+    backgroundColor: '#009de0',
+    padding: 16,
+    borderRadius: 10,
+    alignItems: 'center',
+    marginVertical: 10,
+  },
+  addRestaurantText: {
+    color: '#fff',
+    fontWeight: 'bold',
     fontSize: 16,
   }
 });

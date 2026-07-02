@@ -15,7 +15,8 @@ class OrderService {
         return await this.orderRepo.save({
             userId: userId,
             restaurantId: orderDto.restaurantId,
-            productIds: orderDto.productIds,
+            items: orderDto.items,
+            totalAmount: orderDto.totalAmount,
             status: 'pending'
         });
     }

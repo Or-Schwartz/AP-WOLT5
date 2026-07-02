@@ -18,7 +18,7 @@ class RestaurantController {
     router.get('/restaurants/:id', this.getById.bind(this));
     router.post('/restaurants', authMiddleware, upload.single('image'), this.create.bind(this));
     router.patch('/restaurants/:id', this.update.bind(this));
-    router.delete('/restaurants/:id', this.delete.bind(this));
+    router.delete('/restaurants/:id', this.delete.bind(this));router.get('/restaurants/owner/my-restaurants', authMiddleware, this.getMyRestaurants.bind(this));
   }
 
   async getAll(req, res) {
@@ -65,6 +65,16 @@ class RestaurantController {
     }
   }
 
+  async getMyRestaurants(req, res) {
+    try {
+        const ownerId = req.user.id;
+        const restaurants = await this.restaurantService.findByOwnerId(ownerId);
+        return res.status(200).json(restaurants);
+    } catch (error) {
+        return res.status(500).json({ error: 'Server error' });
+    }
+  }
+  
   async update(req, res) {
     try {
         const id = req.params.id;

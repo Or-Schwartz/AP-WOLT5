@@ -19,8 +19,8 @@ class OrderController {
             const userId = req.user.id;
             const orderDto = req.body;
 
-            if (!orderDto || !Array.isArray(orderDto.productIds) || orderDto.productIds.length === 0) {
-                return res.status(400).json({ error: "Order must contain at least one product" });
+            if (!orderDto || !Array.isArray(orderDto.items) || orderDto.items.length === 0) {
+                return res.status(400).json({ error: "Order must contain at least one item" });
             }
 
             const newOrder = await this.orderService.create(userId, orderDto);

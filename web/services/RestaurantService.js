@@ -11,6 +11,10 @@ class RestaurantService {
         return await this.repo.findById(id);
     }
 
+    async findByOwnerId(ownerId) {
+        return await this.repo.filterBy('ownerId', String(ownerId));
+    }
+
     async create(restaurantDto) {
         return await this.repo.save({
             name: restaurantDto.name,

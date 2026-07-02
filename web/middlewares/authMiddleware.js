@@ -24,7 +24,7 @@ const authMiddleware = (req, res, next) => {
   if (!decodedData) {
     return res.status(401).json({ error: 'Invalid or expired token' });
   }
-
+  
   //Attach the decoded user data to the request object for use in controllers.
   req.user = decodedData;
   //proceed to the next middleware or controller.

@@ -13,20 +13,25 @@ export default function OwnerDashboardScreen() {
       <Text style={styles.subtitle}>Restaurant Dashboard</Text>
 
       <View style={styles.grid}>
-        <TouchableOpacity style={styles.optionCard}>
+        <TouchableOpacity 
+          style={styles.optionCard} 
+          onPress={() => router.push('/owner/select-restaurant?type=menu' as any)}
+        >
           <Text style={styles.optionIcon}>🍔</Text>
           <Text style={styles.optionTitle}>Menu</Text>
           <Text style={styles.optionDesc}>Manage products</Text>
         </TouchableOpacity>
 
-        <TouchableOpacity style={styles.optionCard}>
+        <TouchableOpacity 
+          style={styles.optionCard} 
+          onPress={() => router.push('/owner/select-restaurant?type=orders' as any)}
+        >
           <Text style={styles.optionIcon}>📋</Text>
           <Text style={styles.optionTitle}>Orders</Text>
           <Text style={styles.optionDesc}>View history</Text>
         </TouchableOpacity>
       </View>
 
-      
       {user?.role === 'restaurant_owner' && (
         <TouchableOpacity 
           style={styles.addRestaurantButton} 
@@ -36,7 +41,10 @@ export default function OwnerDashboardScreen() {
         </TouchableOpacity>
       )}
       
-      <TouchableOpacity style={[styles.button, styles.secondaryButton]}>
+      <TouchableOpacity 
+        style={[styles.button, styles.secondaryButton]}
+        onPress={() => router.push('/owner/select-restaurant?type=settings' as any)}
+      >
         <Text style={styles.secondaryButtonText}>Restaurant Settings</Text>
       </TouchableOpacity>
     </ScrollView>
@@ -117,7 +125,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     fontSize: 16,
   },
-    addRestaurantButton: {
+  addRestaurantButton: {
     backgroundColor: '#009de0',
     padding: 16,
     borderRadius: 10,

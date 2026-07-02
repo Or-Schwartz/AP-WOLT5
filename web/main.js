@@ -115,6 +115,7 @@ app.delete('/api/restaurants/:id/products/:pId', authMiddleware, (req, res) => p
 // Restaurants
 app.get('/api/restaurants', (req, res) => restaurantController.getAll(req, res));
 app.get('/api/restaurants/:id', (req, res) => restaurantController.getById(req, res));
+app.get('/api/restaurants/owner/my-restaurants', authMiddleware, (req, res) => restaurantController.getMyRestaurants(req, res));
 app.post('/api/restaurants', authMiddleware, upload.single('image'), (req, res) => restaurantController.create(req, res));
 app.patch('/api/restaurants/:id', authMiddleware, (req, res) => restaurantController.update(req, res));
 app.delete('/api/restaurants/:id', authMiddleware, (req, res) => restaurantController.delete(req, res));
