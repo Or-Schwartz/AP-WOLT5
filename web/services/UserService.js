@@ -1,47 +1,41 @@
-const User = require('../models/User');
-
 class UserService {
   constructor(userRepository) {
     this.repo = userRepository;
   }
 
-  //register a user to the userlist if he doesn't exist already.
-  register(userDto) {
-    //get all the users.
-    const allUsers = this.repo.findAll();
-    //we are trying to check if the username already exists in our userlist.
-    const userExists = allUsers.find(u => u.username === userDto.username);
-    //if the user exists we return null and the controllers will return an error.
-    if(userExists) { return null; }
+  async register(userDto) {
+    const existingUsers = await this.repo.filterBy('username', userDto.username);
     
-    //we create a new user using the User model.
-    const newUser = new User(
-      userDto.username, 
-      userDto.password, 
-      userDto.name, 
-      userDto.phone, 
-      userDto.address,
-      userDto.displayName,
-      userDto.profilePicture,
-      userDto.role
-    );
-    return this.repo.save(newUser);
+    if (existingUsers.length > 0) { 
+      return null; 
+    }
+    
+    return await this.repo.save({
+      username: userDto.username,
+      password: userDto.password,
+      name: userDto.name,
+      phone: userDto.phone,
+      address: userDto.address,
+      displayName: userDto.displayName,
+      profilePicture: userDto.profilePicture,
+      role: userDto.role
+    });
   }
 
-  login(credsDto) {
-    //get all the users.
-    const allUsers = this.repo.findAll();
-    //get the user from the userList that has the same username and password
-    const user = allUsers.find(u => u.username === credsDto.username && u.password === credsDto.password);
-    //if the user doesn't exist we return null
-    if(!user) { return null; }
+  async login(credsDto) {
+    const users = await this.repo.filterBy('username', credsDto.username);
     
-    //return the user
-    return user
+    const user = users.find(u => u.password === credsDto.password);
+    
+    if (!user) { 
+      return null; 
+    }
+    
+    return user;
   }
 
-  getById(id) {
-    return this.repo.findById(id);
+  async getById(id) {
+    return await this.repo.findById(id);
   }
 }
 

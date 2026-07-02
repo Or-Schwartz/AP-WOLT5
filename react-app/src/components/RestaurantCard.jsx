@@ -5,7 +5,7 @@ function RestaurantCard({ data }) {
   return (
     <div className="restaurant-card">
       <img 
-        src={data.imageUrl || 'https://via.placeholder.com/300x200?text=Food'} 
+        src={data.image || 'https://via.placeholder.com/300x200?text=Food'} 
         alt={data.name} 
         className="restaurant-image" 
       />

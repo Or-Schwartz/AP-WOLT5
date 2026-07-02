@@ -8,6 +8,8 @@ services:
     restart: always
     volumes:
       - mongo-data:/data/db
+    networks:
+      - app-network
 
   server:
     build:
@@ -15,6 +17,10 @@ services:
       dockerfile: src/Dockerfile
     command: ["./src/build/server_app", "5555"]
     tty: true
+    ports:
+      - "3000:5555"
+    networks:
+      - app-network
 
   web-server:
     build:
@@ -22,7 +28,7 @@ services:
       dockerfile: Dockerfile
     image: drive_web_server_image
     ports:
-      - "3000:3000"
+      - "3005:3000"
     depends_on:
       - server
       - mongodb
@@ -32,12 +38,16 @@ services:
       - MONGO_URI=mongodb://mongodb:27017/woltDB
     stdin_open: true
     tty: true
+    networks:
+      - app-network
 
   tests:
     build:
       context: .
       dockerfile: src/Dockerfile
     command: ["./src/build/unittests"]
+    networks:
+      - app-network
 
   react-app:
     build:
@@ -47,6 +57,8 @@ services:
       - "3001:3001"
     depends_on:
       - web-server
+    networks:
+      - app-network
 
   mobile:
     build:
@@ -60,6 +72,12 @@ services:
       - web-server
     stdin_open: true
     tty: true
+    networks:
+      - app-network
 
 volumes:
   mongo-data:
+
+networks:
+    app-network:
+      driver: bridge

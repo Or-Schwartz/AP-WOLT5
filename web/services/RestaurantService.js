@@ -1,35 +1,37 @@
-const Restaurant = require('../models/Restaurant');
 class RestaurantService {
     constructor(restaurantRepository) {
         this.repo = restaurantRepository;
     }
 
-    getAll() {
-        return this.repo.findAll();
+    async getAll() {
+        return await this.repo.findAll();
     }
 
-    getById(id) {
-        return this.repo.findById(id);
+    async getById(id) {
+        return await this.repo.findById(id);
     }
 
-    create(restaurantDto) {
-        const newRestaurant = new Restaurant(
-            restaurantDto.name,
-            restaurantDto.description,
-            restaurantDto.imageUrl,
-            restaurantDto.category,
-            restaurantDto.address,
-            restaurantDto.ownerId
-        );
-        return this.repo.save(newRestaurant);
+    async findByOwnerId(ownerId) {
+        return await this.repo.filterBy('ownerId', String(ownerId));
     }
 
-    update(id, restaurantDto) {
-        return this.repo.update(id, restaurantDto);
+    async create(restaurantDto) {
+        return await this.repo.save({
+            name: restaurantDto.name,
+            description: restaurantDto.description,
+            image: restaurantDto.image,
+            category: restaurantDto.category,
+            address: restaurantDto.address,
+            ownerId: restaurantDto.ownerId
+        });
     }
 
-    delete(id) {
-        return this.repo.delete(id);
+    async update(id, restaurantDto) {
+        return await this.repo.update(id, restaurantDto);
+    }
+
+    async delete(id) {
+        return await this.repo.delete(id);
     }
 }
 

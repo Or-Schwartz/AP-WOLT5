@@ -38,18 +38,18 @@ export default function TabLayout() {
           headerTitle: 'Your Order',
           tabBarIcon: ({ color }) => <Ionicons name="cart-outline" size={28} color={color} />,
           // Hide this tab if the user is a restaurant owner
-          href: user?.role === 'owner' ? null : '/(tabs)/cart',
+          href: user?.role === 'restaurant_owner' ? null : '/(tabs)/cart',
         }}
       />
 
       {/*Customer Orders Tab */}
       <Tabs.Screen
-        name="orders"
+        name="order"
         options={{
           title: 'Orders',
           headerTitle: 'My Orders',
           tabBarIcon: ({ color }) => <Ionicons name="receipt-outline" size={28} color={color} />,
-          href: user?.role === 'owner' ? null : '/(tabs)/orders',
+          href: user?.role === 'restaurant_owner' ? null : '/(tabs)/order',
         }}
       />
 
@@ -63,8 +63,6 @@ export default function TabLayout() {
         }}
       />
 
-      {/*OWNER SPECIFIC TABS (Hidden from Customers) */}
-      {/* We will implement these later, just reserving the spot */}
       <Tabs.Screen
         name="owner-dashboard"
         options={{
@@ -72,7 +70,7 @@ export default function TabLayout() {
           headerTitle: 'Restaurant Dashboard',
           tabBarIcon: ({ color }) => <Ionicons name="stats-chart-outline" size={28} color={color} />,
           // Only show this tab if the user is an owner
-          href: user?.role === 'owner' ? '/(tabs)/owner-dashboard' : null,
+          href: user?.role === 'restaurant_owner' ? '/owner/dashboard' : null,
         }}
       />
       

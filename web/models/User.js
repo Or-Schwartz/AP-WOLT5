@@ -1,18 +1,23 @@
-const { v4: uuidv4 } = require('uuid');
+const mongoose = require('mongoose');
 
-class User {
-  // Add 'role' here as an argument
-  constructor(username, password, name, phone, address, displayName, profilePicture, role) {
-    this.id = uuidv4();
-    this.username = username;
-    this.password = password;
-    this.name = name;
-    this.phone = phone;
-    this.address = address;
-    this.displayName = displayName;
-    this.profilePicture = profilePicture;
-    this.role = role; 
+const userSchema = new mongoose.Schema({
+  username: { type: String, required: true, unique: true },
+  password: { type: String, required: true },
+  name: { type: String },
+  phone: { type: String },
+  address: { type: String },
+  displayName: { type: String },
+  profilePicture: { type: String },
+  role: { type: String, required: true }
+});
+
+userSchema.set('toJSON', {
+  virtuals: true,
+  transform: (doc, ret) => {
+    ret.id = ret._id;
+    delete ret._id;
+    delete ret.__v;
   }
-}
+});
 
-module.exports = User;
+module.exports = mongoose.model('User', userSchema);

@@ -1,53 +1,97 @@
 import React, { createContext, useState, useContext, ReactNode } from 'react';
+import { Alert } from 'react-native';
 
 type CartItem = {
-  _id: string;
+  _id?: string;
+  id?: string;
   name: string;
   price: number;
   quantity: number;
+  image?: string;
 };
 
 type CartContextType = {
   cart: CartItem[];
-  addToCart: (item: any) => void;
+  restaurantId: string | null;
+  addToCart: (item: any, rId: string, quantityToAdd: number) => void;
   removeFromCart: (itemId: string) => void;
   clearCart: () => void;
   getTotalPrice: () => number;
+  getTotalItems: () => number;
 };
 
 const CartContext = createContext<CartContextType | null>(null);
 
 export const CartProvider = ({ children }: { children: ReactNode }) => {
   const [cart, setCart] = useState<CartItem[]>([]);
+  const [restaurantId, setRestaurantId] = useState<string | null>(null);
 
-  // Add item to cart or increase quantity if it exists
-  const addToCart = (item: any) => {
+  const addToCart = (item: any, rId: string, quantityToAdd: number = 1) => {
+    if (cart.length === 0) {
+      setRestaurantId(rId);
+    } else if (restaurantId !== rId) {
+      Alert.alert(
+        'Start new order?',
+        'Your cart contains items from a different restaurant. Clear the cart and start a new order?',
+        [
+          { text: 'Cancel', style: 'cancel' },
+          { 
+            text: 'Clear & Start', 
+            style: 'destructive',
+            onPress: () => {
+              setCart([{ ...item, quantity: quantityToAdd }]);
+              setRestaurantId(rId);
+            }
+          }
+        ]
+      );
+      return;
+    }
+
     setCart((prevCart) => {
-      const existingItem = prevCart.find((i) => i._id === item._id);
+      const pId = item._id || item.id;
+      const existingItem = prevCart.find((i) => (i._id || i.id) === pId);
+      
       if (existingItem) {
         return prevCart.map((i) =>
-          i._id === item._id ? { ...i, quantity: i.quantity + 1 } : i
+          (i._id || i.id) === pId ? { ...i, quantity: i.quantity + quantityToAdd } : i
         );
       }
-      return [...prevCart, { ...item, quantity: 1 }];
+      return [...prevCart, { ...item, quantity: quantityToAdd }];
     });
   };
 
-  // Remove item entirely from cart
   const removeFromCart = (itemId: string) => {
-    setCart((prevCart) => prevCart.filter((i) => i._id !== itemId));
+    setCart((prevCart) => {
+      const existingItem = prevCart.find((i) => (i._id || i.id) === itemId);
+      
+      if (existingItem && existingItem.quantity > 1) {
+        return prevCart.map((i) =>
+          (i._id || i.id) === itemId ? { ...i, quantity: i.quantity - 1 } : i
+        );
+      }
+      
+      const newCart = prevCart.filter((i) => (i._id || i.id) !== itemId);
+      if (newCart.length === 0) setRestaurantId(null);
+      return newCart;
+    });
   };
 
-  // Clear all items
-  const clearCart = () => setCart([]);
+  const clearCart = () => {
+    setCart([]);
+    setRestaurantId(null);
+  };
 
-  // Calculate sum
   const getTotalPrice = () => {
     return cart.reduce((total, item) => total + item.price * item.quantity, 0);
   };
 
+  const getTotalItems = () => {
+    return cart.reduce((total, item) => total + item.quantity, 0);
+  };
+
   return (
-    <CartContext.Provider value={{ cart, addToCart, removeFromCart, clearCart, getTotalPrice }}>
+    <CartContext.Provider value={{ cart, restaurantId, addToCart, removeFromCart, clearCart, getTotalPrice, getTotalItems }}>
       {children}
     </CartContext.Provider>
   );

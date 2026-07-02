@@ -61,7 +61,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (!(options.body instanceof FormData)) {
         headers['Content-Type'] = 'application/json';
       }
-      if (token) headers['Authorization'] = `Bearer ${token}`;
+      if (token) {
+        headers['Authorization'] = `Bearer ${token}`;}
       const fullUrl = url.startsWith('/api') ? `${BASE_URL}${url}` : url;
       return fetch(fullUrl, { ...options, headers });
     },

@@ -1,19 +1,27 @@
 const TokenService = require('../services/TokenService');
 const authMiddleware = require('../middlewares/authMiddleware');
-class AuthController{
-    constructor(userService) {
+
+class AuthController {
+  constructor(userService) {
     this.userService = userService;
   }
+
   registerRoutes(router){
     router.post('/users', this.register.bind(this));
     router.post('/tokens', this.login.bind(this));
-    router.get('/users/me', authMiddleware, (req, res) => {
-     const user = this.userService.getById(req.user.id);
-     if (!user) return res.status(404).json({ error: 'User not found' });
-     return res.status(200).json(user);
-   });
+    
+    router.get('/users/me', authMiddleware, async (req, res) => {
+      try {
+        const user = await this.userService.getById(req.user.id);
+        if (!user) return res.status(404).json({ error: 'User not found' });
+        return res.status(200).json(user);
+      } catch (error) {
+        return res.status(500).json({ error: 'Server error' });
+      }
+    });
     router.get('/users/:id', authMiddleware, this.getUser.bind(this));
   }
+
   validateRegister(body) {
     const { username, password, name, phone, address, displayName, profilePicture } = body;
     const errors = [];
@@ -54,43 +62,67 @@ class AuthController{
     }
     return errors;
   }
-  register(req, res){
-    const validationErrors = this.validateRegister(req.body);
-    if (validationErrors.length > 0) {
-      return res.status(400).json({ error: validationErrors.join(', ') });
+
+  async register(req, res){
+    try {
+      const validationErrors = this.validateRegister(req.body);
+      if (validationErrors.length > 0) {
+        return res.status(400).json({ error: validationErrors.join(', ') });
+      }
+      const userDto = req.body;
+      
+      const result = await this.userService.register(userDto);
+      
+      if(!result){
+        return res.status(400).json({ error: "User already exists" });
+      }
+      return res.status(201).json(result);
+    } catch (error) {
+      console.error(error);
+      return res.status(500).json({ error: error.message });
     }
-    const userDto = req.body
-    const result = this.userService.register(userDto)
-    if(!result){
-      return res.status(400).json({ error: "User already exists" });
-    }
-    return res.status(201).json(result);
   }
-  getUser(req, res) {
-    const id = req.params.id;
-    const user = this.userService.getById(id);
-    if (!user) {
-      return res.status(404).json({ error: "User not found" });
+
+  async getUser(req, res) {
+    try {
+      const id = req.params.id;
+      const user = await this.userService.getById(id);
+      
+      if (!user) {
+        return res.status(404).json({ error: "User not found" });
+      }
+      return res.status(200).json(user);
+    } catch (error) {
+      console.error(error);
+      return res.status(500).json({ error: 'Server error' });
     }
-    return res.status(200).json(user);
   }
-  login(req, res){
-    const credsDto = req.body;
-    const user = this.userService.login(credsDto);
-    if(!user) {
-       return res.status(401).json({ error: "Invalid credentials" });
+
+  async login(req, res){
+    try {
+      const credsDto = req.body;
+      const user = await this.userService.login(credsDto);
+      
+      if(!user) {
+         return res.status(401).json({ error: "Invalid credentials" });
+      }
+      const payload = { id: user.id, username: user.username, role: user.role };
+      const token = TokenService.generateToken(payload);
+      
+      return res.status(200).json({ 
+          token: token, 
+          user: {
+              id: user.id,
+              username: user.username,
+              displayName: user.displayName,
+              role: user.role
+          }
+      });
+    } catch (error) {
+      console.error(error);
+      return res.status(500).json({ error: 'Server error' });
     }
-    const payload = { id: user.id, username: user.username, role: user.role };
-    const token = TokenService.generateToken(payload);
-    return res.status(200).json({ 
-        token: token, 
-        user: {
-            id: user.id,
-            username: user.username,
-            displayName: user.displayName,
-            role: user.role
-        }
-    });
   }
 }
+
 module.exports = AuthController;

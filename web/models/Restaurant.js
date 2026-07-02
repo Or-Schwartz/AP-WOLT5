@@ -1,15 +1,21 @@
-const { v4: uuidv4 } = require('uuid');
+const mongoose = require('mongoose');
 
-class Restaurant {
-  constructor(name, description, imageUrl, category, address, ownerId) {
-    this.id          = uuidv4();
-    this.name        = name;
-    this.description = description || '';
-    this.imageUrl    = imageUrl || null;
-    this.category    = category || null;
-    this.address     = address || null;
-    this.ownerId     = ownerId || null;
+const restaurantSchema = new mongoose.Schema({
+  name: { type: String, required: true },
+  description: { type: String, default: '' },
+  image: { type: String, default: null },
+  category: { type: String, default: null },
+  address: { type: String, default: null },
+  ownerId: { type: String, required: true }
+});
+
+restaurantSchema.set('toJSON', {
+  virtuals: true,
+  transform: (doc, ret) => {
+    ret.id = ret._id;
+    delete ret._id;
+    delete ret.__v;
   }
-}
+});
 
-module.exports = Restaurant;
+module.exports = mongoose.model('Restaurant', restaurantSchema);

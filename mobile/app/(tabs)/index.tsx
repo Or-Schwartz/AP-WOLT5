@@ -65,7 +65,13 @@ export default function HomeScreen() {
 
   const resolveImage = (img?: string) => {
     if (!img) return undefined;
-    return img.startsWith('http') ? img : `${BASE_URL}${img}`;
+    if (img.startsWith('http')) return img;
+    
+    const cleanPath = img.replace(/\\/g, '/');
+    
+    const separator = cleanPath.startsWith('/') ? '' : '/';
+    
+    return `${BASE_URL}${separator}${cleanPath}`;
   };
 
   if (loading) {
@@ -78,6 +84,7 @@ export default function HomeScreen() {
   }
 
   return (
+
     <View style={styles.flex}>
       <View style={styles.header}>
         <Text style={styles.greeting}>{user ? `Hey ${user.displayName} 👋` : 'Hungry?'}</Text>
@@ -129,8 +136,11 @@ export default function HomeScreen() {
               style={styles.card}
               onPress={() => router.push(`/restaurant/${item.id}` as any)}
             >
-              {item.image ? (
-                <Image source={{ uri: resolveImage(item.image) }} style={styles.cardImage} />
+              {(item.image) ? (
+                <Image 
+                  source={{ uri: resolveImage(item.image) }} 
+                  style={styles.cardImage} 
+                />
               ) : null}
               <View style={styles.cardBody}>
                 <Text style={styles.cardName}>{item.name}</Text>
