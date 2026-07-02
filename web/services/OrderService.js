@@ -51,6 +51,10 @@ class OrderService {
         return await this.orderRepo.update(id, orderDto);
     }
 
+    async getByRestaurantId(restaurantId) {
+        return await this.orderRepo.filterBy('restaurantId', restaurantId);
+    }
+
     async delete(id) {
         return await this.orderRepo.delete(id);
     }

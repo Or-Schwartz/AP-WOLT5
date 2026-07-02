@@ -45,6 +45,16 @@ class OrderController {
         }
     }
 
+    async getByRestaurantId(req, res) {
+    try {
+        const restaurantId = req.params.id;
+        const orders = await this.orderService.getByRestaurantId(restaurantId);
+        return res.status(200).json(orders);
+    } catch (error) {
+        return res.status(500).json({ error: 'Server error' });
+    }
+}
+
     async getAllForUser(req, res) {
         try {
             const userId = req.user.id;

@@ -126,6 +126,7 @@ app.get('/api/orders', authMiddleware, (req, res) => orderController.getAllForUs
 app.get('/api/orders/:id', authMiddleware, (req, res) => orderController.getById(req, res));
 app.patch('/api/orders/:id', authMiddleware, (req, res) => orderController.update(req, res));
 app.delete('/api/orders/:id', authMiddleware, (req, res) => orderController.delete(req, res));
+app.get('/api/restaurants/:id/orders', authMiddleware, (req, res) => orderController.getByRestaurantId(req, res));
 
 // Users & Auth
 app.post('/api/users', (req, res) => authController.register(req, res));
