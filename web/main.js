@@ -13,8 +13,7 @@ const Product = require('./models/Product');
 const { Order } = require('./models/Order');
 
 // Connect to MongoDB
-mongoose.connect('mongodb://127.0.0.1:27017/wolt-app')
-    .then(() => console.log('[MongoDB] Connected to database successfully!'))
+mongoose.connect(process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/wolt-app')    .then(() => console.log('[MongoDB] Connected to database successfully!'))
     .catch(err => console.error('[MongoDB] Connection failed:', err));
 
 const storage = multer.diskStorage({

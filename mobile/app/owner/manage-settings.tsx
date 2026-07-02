@@ -46,7 +46,7 @@ export default function RestaurantSettings() {
             method: 'DELETE' 
           });
           if (res.ok) {
-            router.replace('../owner');
+            router.replace('../owner/dashboard');
           } else {
             alert("Failed to delete restaurant");
           }

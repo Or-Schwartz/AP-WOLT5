@@ -80,7 +80,7 @@ export default function RegisterScreen() {
       const data = await res.json();
 
       if (!res.ok) {
-        setServerError(data.error || 'Registration failed. Please try again.');
+        setServerError(data.error +'\n' + `${BASE_URL}/api/users`|| 'Registration failed. Please try again.');
         setLoading(false);
         return;
       }
